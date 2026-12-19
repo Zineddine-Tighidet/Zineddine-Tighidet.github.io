@@ -8,7 +8,7 @@
 <title>Zineddine Tighidet</title>
 <style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
 
-</head>
+<style>body{padding-block:0}iframe{height:100vh!important;height:100dvh!important}</style></head>
 <body>
 <iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Zineddine Tighidet" data-srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
@@ -2138,8 +2138,10 @@ html&gt;body{padding:0}&lt;/style&gt;
         return;
       }
       event.preventDefault();
-      postToHost(&quot;scroll-to&quot;, {
-        top: Math.max(0, target.getBoundingClientRect().top + globalThis.scrollY - (document.querySelector(&quot;.ph-nav&quot;)?.offsetHeight || 0) - 16),
+      globalThis.scrollTo({
+        behavior: &quot;instant&quot;,
+        top: id === &quot;ph-about&quot; ? 0 : target.getBoundingClientRect().top + globalThis.scrollY
+          - (document.querySelector(&quot;.ph-nav&quot;)?.offsetHeight || 0) - 12
       });
       return;
     }
@@ -2876,12 +2878,14 @@ html&gt;body{padding:0}&lt;/style&gt;
 
 #personal-site-hybrid .ph-news-item { margin: 0; } #personal-site-hybrid .ph-news-item span { color: #d9a441; margin-right: .4em; }
 
+#personal-site-hybrid { padding-top:0; }
 #personal-site-hybrid .ph-nav {
-  position:relative; z-index:20; background:var(--ph-paper);
-  isolation:isolate; will-change:transform;
+  position:sticky; top:0; z-index:20; background:var(--ph-paper);
+  padding-block:14px; row-gap:0; transition:none; animation:none;
 }
-#personal-site-hybrid .ph-nav.is-stuck {
-  box-shadow:0 1px 0 var(--ph-line), 0 8px 16px -14px #0008;
+@media (max-width:620px) {
+  #personal-site-hybrid .ph-nav { padding-block:6px; }
+  #personal-site-hybrid .ph-nav-links { gap:0 12px; }
 }
 &lt;/style&gt;
 &lt;div id=&quot;personal-site-hybrid&quot; aria-label=&quot;Structure académique et contenu éditorial du site de Zineddine&quot;&gt;
@@ -3513,21 +3517,6 @@ html&gt;body{padding:0}&lt;/style&gt;
     else if (focused &amp;&amp; !document.hidden) focusOnly(focused, true);
     updateFocus();
   });
-})();
-
-&lt;/script&gt;
-
-&lt;script&gt;
-(() =&gt; {
-  const nav = document.querySelector(&#x27;#personal-site-hybrid .ph-nav&#x27;);
-  if (!nav || window.parent === window) return;
-  window.addEventListener(&#x27;message&#x27;, event =&gt; {
-    if (event.source !== window.parent || event.data?.type !== &#x27;ph:viewport:v1&#x27;) return;
-    const top = Math.max(0, event.data.top - nav.offsetTop);
-    nav.style.transform = top ? &#x27;translateY(&#x27; + top + &#x27;px)&#x27; : &#x27;&#x27;;
-    nav.classList.toggle(&#x27;is-stuck&#x27;, top &gt; 0);
-  });
-  window.parent.postMessage({type:&#x27;ph:viewport-ready:v1&#x27;}, &#x27;*&#x27;);
 })();
 
 &lt;/script&gt;
@@ -4400,7 +4389,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         if (height > 10_000 && Number.parseFloat(frame.style.height) === 0) {
           frame.style.removeProperty("height");
         }
-        frame.scrolling = height > 10_000 ? "auto" : "no";
+        frame.scrolling = "auto";
         document.documentElement.classList.add("visualization-share-ready");
       }
       return;
@@ -4414,7 +4403,6 @@ html&gt;body{padding:0}&lt;/style&gt;
         globalThis.navigator.userActivation?.isActive === true
       ) {
         globalThis.scrollTo({
-          behavior: globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
           top: Math.ceil(
             globalThis.scrollY + frame.getBoundingClientRect().top + top,
           ),
