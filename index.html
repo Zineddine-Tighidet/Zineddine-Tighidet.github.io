@@ -2139,7 +2139,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       }
       event.preventDefault();
       postToHost(&quot;scroll-to&quot;, {
-        top: target.getBoundingClientRect().top + globalThis.scrollY,
+        top: Math.max(0, target.getBoundingClientRect().top + globalThis.scrollY - (document.querySelector(&quot;.ph-nav&quot;)?.offsetHeight || 0) - 16),
       });
       return;
     }
@@ -2875,6 +2875,14 @@ html&gt;body{padding:0}&lt;/style&gt;
 }
 
 #personal-site-hybrid .ph-news-item { margin: 0; } #personal-site-hybrid .ph-news-item span { color: #d9a441; margin-right: .4em; }
+
+#personal-site-hybrid .ph-nav {
+  position:relative; z-index:20; background:var(--ph-paper);
+  isolation:isolate; will-change:transform;
+}
+#personal-site-hybrid .ph-nav.is-stuck {
+  box-shadow:0 1px 0 var(--ph-line), 0 8px 16px -14px #0008;
+}
 &lt;/style&gt;
 &lt;div id=&quot;personal-site-hybrid&quot; aria-label=&quot;Structure académique et contenu éditorial du site de Zineddine&quot;&gt;
   &lt;header class=&quot;ph-nav&quot;&gt;
@@ -3505,6 +3513,21 @@ html&gt;body{padding:0}&lt;/style&gt;
     else if (focused &amp;&amp; !document.hidden) focusOnly(focused, true);
     updateFocus();
   });
+})();
+
+&lt;/script&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  const nav = document.querySelector(&#x27;#personal-site-hybrid .ph-nav&#x27;);
+  if (!nav || window.parent === window) return;
+  window.addEventListener(&#x27;message&#x27;, event =&gt; {
+    if (event.source !== window.parent || event.data?.type !== &#x27;ph:viewport:v1&#x27;) return;
+    const top = Math.max(0, event.data.top - nav.offsetTop);
+    nav.style.transform = top ? &#x27;translateY(&#x27; + top + &#x27;px)&#x27; : &#x27;&#x27;;
+    nav.classList.toggle(&#x27;is-stuck&#x27;, top &gt; 0);
+  });
+  window.parent.postMessage({type:&#x27;ph:viewport-ready:v1&#x27;}, &#x27;*&#x27;);
 })();
 
 &lt;/script&gt;
